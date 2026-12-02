@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Study · Portfolio Clone</title>
+<meta name="description" content="Design study after killermy.ch — original design by Killermy. Built as a layout exercise.">
+<style>
+:root{
+  --bg:#ffffff; --ink:#141414; --muted:#8a8a86; --pill:#f1f1ee; --line:#e6e6e2;
+  --green:#3fae5a; --red:#e05d4b; --dark:#2b2b28;
+}
+html[data-theme="dark"]{
+  --bg:#161615; --ink:#ececec; --muted:#8f8f8a; --pill:#232322; --line:#2c2c2a;
+  --green:#5fd07a; --red:#e57a6a; --dark:#3a3a37;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+/* loader */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+#loader.done{opacity:0;visibility:hidden}
+.loader-box{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--pill);border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.pill.open .dot{background:var(--green)}
+.avatar{width:190px;height:190px;border-radius:24px;background:var(--pill);display:flex;align-items:center;justify-content:center;font-size:64px;color:var(--muted);position:relative}
+.avatar .z{position:absolute;right:14px;top:8px;font-weight:800;color:var(--muted);opacity:.5}
+.avatar .z:nth-child(1){font-size:22px;top:34px;right:8px;opacity:.3}
+.avatar .z:nth-child(2){font-size:30px}
+.avatar .z:nth-child(3){font-size:40px;top:0;right:26px;opacity:.6}
+.loader-name{font-weight:700;font-size:15px}
+.loader-corner{position:absolute;left:28px;bottom:24px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+/* shell */
+.shell{max-width:1140px;margin:0 auto;padding:28px 32px;display:none}
+body.ready .shell{display:block}
+.split{display:grid;grid-template-columns:300px 1fr;gap:64px}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+aside .top{display:flex;justify-content:space-between;align-items:flex-start}
+.portrait{width:104px;height:104px;border-radius:20px;background:var(--pill);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--muted);transition:transform .15s}
+.portrait:active{transform:scale(.95)}
+.controls{display:flex;gap:8px;align-items:center}
+.lang{display:flex;background:var(--pill);border-radius:999px;padding:3px;position:relative}
+.lang button{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html[data-theme="dark"] .lang button[aria-pressed="true"]{background:var(--dark);color:var(--ink)}
+.theme-btn{width:34px;height:34px;border-radius:50%;background:var(--pill);display:flex;align-items:center;justify-content:center}
+h1.name{margin-top:22px;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.handle{color:var(--muted);font-size:14px;margin-top:2px}
+.actions{display:flex;gap:10px;margin-top:20px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:8px;background:var(--pill);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.exchange{background:var(--dark);color:#fff;border-radius:999px;padding:10px 20px;font-size:13px;font-weight:600}
+.dots{margin-top:36px;display:grid;grid-template-columns:repeat(26,1fr);gap:3px}
+.dots i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+.dots i[data-l="1"]{background:#bfe3c8}.dots i[data-l="2"]{background:#7cc790}.dots i[data-l="3"]{background:#3fae5a}
+main .bio{font-size:15px;line-height:1.75;color:var(--muted);max-width:62ch}
+main .bio b{color:var(--ink);font-weight:600}
+main .bio .hi{background:#d9f2df;color:#1e5c31;border-radius:6px;padding:2px 8px;font-weight:600}
+html[data-theme="dark"] main .bio .hi{background:#23402b;color:#9fe0b2}
+.certs{display:inline-block;font-size:12px;color:var(--muted);border-bottom:1px dotted var(--muted);cursor:help}
+.hero{padding:8px 0 40px}
+.hero .salut{font-size:26px;font-weight:700;margin-bottom:12px}
+.carousel{border-top:1px solid var(--line);padding:26px 0;display:flex;align-items:center;gap:24px}
+.carousel .idx{font-size:12px;color:var(--muted);letter-spacing:.1em}
+.carousel .txt{flex:1;font-size:17px;font-weight:600}
+.carousel .arr{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.how{border-top:1px solid var(--line);padding:26px 0}
+.how .label{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.p3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:700px){.p3{grid-template-columns:1fr}}
+.p3 .n{font-size:12px;color:var(--muted);display:block;margin-bottom:8px}
+.p3 h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.p3 p{font-size:13.5px;color:var(--muted);line-height:1.6}
+.skills{border-top:1px solid var(--line);padding:26px 0}
+.skills .label{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{border:1px solid var(--line);background:var(--pill);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500}
+.chips span.g{border-color:#bfe3c8;color:#1e5c31;background:#eaf7ee}
+html[data-theme="dark"] .chips span.g{background:#23402b;color:#9fe0b2;border-color:#3fae5a}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:26px 0;border-top:1px solid var(--line)}
+@media(max-width:700px){.pages{grid-template-columns:1fr}}
+.page{border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .2s}
+.page:hover{border-color:var(--muted)}
+.page .t{font-size:14px;font-weight:700;display:flex;justify-content:space-between}
+.page .t span{color:var(--muted);font-weight:500;font-size:12px}
+.page .d{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6}
+.page .big{font-size:17px;font-weight:700;color:var(--ink)}
+.contact{border-top:1px solid var(--line);padding:34px 0}
+.contact h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.contact .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.copybtn{display:inline-flex;align-items:center;gap:8px;background:var(--pill);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600}
+.writebtn{display:inline-flex;align-items:center;background:var(--dark);color:#fff;border-radius:999px;padding:10px 20px;font-size:13px;font-weight:600}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+footer b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div id="loader" role="status">
+  <div class="loader-box">
+    <span class="pill" id="loaderPill"><span class="dot"></span><span id="loaderTxt">Ne pas déranger</span></span>
+    <div class="avatar"><span class="z">z</span><span class="z">z</span><span class="z">z</span>◡</div>
+    <span class="loader-name">Sample B.</span>
+    <span class="loader-corner mono">Systèmes · Réseaux · Cloud</span>
+  </div>
+</div>
+
+<div class="shell">
+<div class="split">
+<aside>
+  <div class="top">
+    <button class="portrait" onclick="wink()" title="wink">KB</button>
+    <div class="controls">
+      <div class="lang" role="group">
+        <button onclick="setLang('fr')" id="btnFR" aria-pressed="true">FR</button>
+        <button onclick="setLang('en')" id="btnEN" aria-pressed="false">EN</button>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="theme">🌙</button>
+    </div>
+  </div>
+  <h1 class="name">Sample B.</h1>
+  <p class="handle">@sample.ch</p>
+  <div class="actions">
+    <button class="status"><span class="dot"></span><span id="statusTxt">En poste</span></button>
+    <a href="#contact" class="exchange" id="exchTxt">Échanger</a>
+  </div>
+  <div class="dots" id="dots"></div>
+</aside>
+
+<main>
+  <div class="hero">
+    <p class="salut" id="t_salut">Salut,</p>
+    <p class="bio" id="t_bio"></p>
+  </div>
+
+  <div class="carousel">
+    <span class="idx mono" id="cIdx">01 / 03</span>
+    <span class="txt" id="cTxt">Écouter le besoin derrière la demande.</span>
+    <button class="arr" onclick="car(-1)">←</button>
+    <button class="arr" onclick="car(1)">→</button>
+  </div>
+
+  <div class="how">
+    <div class="label mono" id="howLabel">Ma manière de travailler · Faire simple, pour que ça dure</div>
+    <div class="p3" id="p3"></div>
+  </div>
+
+  <div class="skills">
+    <div class="label mono" id="skLabel">Compétences · Systèmes, cloud &amp; IA · Depuis 2019</div>
+    <div class="chips">
+      <span class="g">Linux</span><span class="g">Docker</span><span class="g">Python</span>
+      <span>JavaScript</span><span>Git</span><span>APIs</span><span>Next.js</span><span>Postgres</span><span>Prompt engineering</span><span>AI agents</span><span>Obsidian</span>
+    </div>
+  </div>
+
+  <div class="pages">
+    <a class="page" href="#"><div class="t"><span class="big" id="pg1t">Projets</span><span class="mono">12 · 2026</span></div><div class="d" id="pg1d">Un index des choses construites, avec dates et stats. Placeholder page.</div></a>
+    <a class="page" href="#"><div class="t"><span class="big" id="pg2t">Bibliothèque</span><span class="mono">3 titres</span></div><div class="d" id="pg2d">Index des livres lus cette année. Placeholder page.</div></a>
+    <a class="page" href="#"><div class="t"><span class="big" id="pg3t">Albums</span><span class="mono">— titres</span></div><div class="d" id="pg3d">En boucle · les albums du moment. Placeholder page.</div></a>
+    <a class="page" href="#"><div class="t"><span class="big" id="pg4t">Dernier vu</span><span class="mono">— lieux</span></div><div class="d" id="pg4d">Points de passage · mes adresses. Placeholder page.</div></a>
+  </div>
+
+  <div class="contact" id="contact">
+    <h2 id="cTitle">Contact · Parlons de la suite</h2>
+    <p class="sub" id="cSub">Un projet, une idée ou un problème qui résiste ?</p>
+    <div class="copyrow">
+      <button class="copybtn" onclick="copyMail()">hello@example.ch <span class="mono" style="font-size:11px">⧉</span></button>
+      <a class="writebtn" href="#" id="writeTxt">Écrire</a>
+    </div>
+  </div>
+
+  <footer>
+    <div>© 2026 <b>Sample</b> · <span id="motto">La curiosité comme point de départ.</span></div>
+    <div class="mono" style="font-size:10px">design study · original design by killermy.ch</div>
+  </footer>
+</main>
+</div>
+</div>
+
+<script>
+const T={
+ fr:{open:"Ouvert",status:"En poste",status2:"Ouvert aux échanges",exch:"Échanger",salut:"Salut,",
+ bio:`<b>Professionnel de l'informatique et AI enthusiast</b> basé à Lausanne, j'ai plus de <span class="certs">5 ans d'expérience</span> dans l'administration et l'évolution d'environnements systèmes, réseaux et cloud. J'aime comprendre ce qui bloque, remettre de l'ordre dans la complexité et construire des solutions que d'autres peuvent réellement reprendre. Aujourd'hui <b>en poste</b>, <span class="hi">certifié</span> <span class="certs">Commvault</span>, <span class="certs">NetApp</span>, <span class="certs">HYCU</span> et <span class="certs">ServiceNow</span>`,
+ car:["Écouter le besoin derrière la demande.","Assembler les bonnes pièces, sans complexité inutile.","Tester, apprendre, puis aller un cran plus loin."],
+ how:"Ma manière de travailler · Faire simple, pour que ça dure",
+ p3:[["01 / 03","Écouter","le besoin derrière la demande."],["02 / 03","Assembler","les bonnes pièces, sans complexité inutile."],["03 / 03","Tester","apprendre, puis aller un cran plus loin."]],
+ sk:"Compétences · Systèmes, cloud & IA · Depuis 2019",
+ pg:["Projets","Bibliothèque","Albums","Dernier vu"],
+ cT:"Contact · Parlons de la suite",cS:"Un projet, une idée ou un problème qui résiste ?",wr:"Écrire",
+ motto:"La curiosité comme point de départ."},
+ en:{open:"Open",status:"Employed",status2:"Open to exchanges",exch:"Exchange",salut:"Hi,",
+ bio:`<b>IT professional and AI enthusiast</b> based in Lausanne, with over <span class="certs">5 years of experience</span> administering and growing systems, network and cloud environments. I like understanding what's blocking, untangling complexity and building solutions others can actually pick up. Currently <b>employed</b>, <span class="hi">certified</span> <span class="certs">Commvault</span>, <span class="certs">NetApp</span>, <span class="certs">HYCU</span> and <span class="certs">ServiceNow</span>`,
+ car:["Listen to the need behind the request.","Assemble the right pieces, without useless complexity.","Test, learn, then go one step further."],
+ how:"How I work · Keep it simple, so it lasts",
+ p3:[["01 / 03","Listen","to the need behind the request."],["02 / 03","Assemble","the right pieces, without useless complexity."],["03 / 03","Test","learn, then go one step further."]],
+ sk:"Skills · Systems, cloud & AI · Since 2019",
+ pg:["Projects","Library","Albums","Last seen"],
+ cT:"Contact · Let's talk about what's next",cS:"A project, an idea or a problem that resists?",wr:"Write",
+ motto:"Curiosity as a starting point."}
+};
+let lang="fr",ci=0;
+function setLang(l){lang=l;document.documentElement.lang=l;
+ document.getElementById("loaderTxt").textContent=l==="fr"?"Ne pas déranger":"Do not disturb";
+ document.getElementById("statusTxt").textContent=T[l].status;
+ document.getElementById("exchTxt").textContent=T[l].exch;
+ document.getElementById("t_salut").textContent=T[l].salut;
+ document.getElementById("t_bio").innerHTML=T[l].bio;
+ document.getElementById("cTxt").textContent=T[l].car[ci];
+ document.getElementById("howLabel").textContent=T[l].how;
+ document.getElementById("p3").innerHTML=T[l].p3.map(p=>`<div><span class="n mono">${p[0]}</span><h3>${p[1]}</h3><p>${p[2]}</p></div>`).join("");
+ document.getElementById("skLabel").innerHTML=T[l].sk;
+ T[l].pg.forEach((v,i)=>document.getElementById("pg"+(i+1)+"t").textContent=v);
+ document.getElementById("cTitle").textContent=T[l].cT;
+ document.getElementById("cSub").textContent=T[l].cS;
+ document.getElementById("writeTxt").textContent=T[l].wr;
+ document.getElementById("motto").textContent=T[l].motto;
+ document.getElementById("btnFR").setAttribute("aria-pressed",l==="fr");
+ document.getElementById("btnEN").setAttribute("aria-pressed",l==="en");
+}
+function car(d){ci=(ci+d+3)%3;document.getElementById("cIdx").textContent="0"+(ci+1)+" / 03";document.getElementById("cTxt").textContent=T[lang].car[ci];}
+function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";}
+function wink(){const p=document.querySelector(".portrait");p.textContent="😉";setTimeout(()=>p.textContent="KB",700);}
+function copyMail(){navigator.clipboard&&navigator.clipboard.writeText("hello@example.ch");}
+(function(){const d=document.getElementById("dots");let h="";for(let i=0;i<26*7;i++){const l=Math.random()<.25?(Math.random()<.5?2:3):0;h+=`<i data-l="${l}"></i>`;}d.innerHTML=h;})();
+setTimeout(()=>{
+ document.getElementById("loaderPill").classList.add("open");
+ document.getElementById("loaderTxt").textContent=T[lang].open;
+ setTimeout(()=>{document.getElementById("loader").classList.add("done");document.body.classList.add("ready");},900);
+},1400);
+</script>
+</body>
+</html>
